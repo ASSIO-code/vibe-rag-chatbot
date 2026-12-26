@@ -1,0 +1,559 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>사내 지식 AI 어시스턴트 — 일반 임직원용 채팅 (모바일)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#A73918',
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#DBEAFE',
+        'on-info-container': '#1E3A8A',
+        'light-primary': '#004828',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#15613B',
+        'light-on-primary-container': '#FFFFFF',
+        'light-primary-tint': '#E6F4EC',
+        'light-on-primary-tint': '#00391F',
+        'light-secondary': '#A73918',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDE8',
+        'light-on-secondary-container': '#601500',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F9FF',
+        'light-on-background': '#131D25',
+        'light-surface': '#F7F9FF',
+        'light-surface-dim': '#D1DBE7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#ECF4FF',
+        'light-surface-container': '#E5EFFB',
+        'light-surface-container-high': '#DFE9F5',
+        'light-surface-container-highest': '#D9E4EF',
+        'light-on-surface': '#131D25',
+        'light-on-surface-variant': '#404941',
+        'light-outline': '#707A71',
+        'light-outline-variant': '#CBD5DF',
+        'light-inverse-surface': '#28313A',
+        'light-inverse-on-surface': '#E8F2FE',
+        'dark-primary': '#8ED6A6',
+        'dark-on-primary': '#00391F',
+        'dark-primary-container': '#15613B',
+        'dark-on-primary-container': '#91DAAA',
+        'dark-primary-tint': '#0D2B1D',
+        'dark-on-primary-tint': '#A9F3C1',
+        'dark-secondary': '#FFB5A0',
+        'dark-on-secondary': '#601500',
+        'dark-secondary-container': '#8A2403',
+        'dark-on-secondary-container': '#FFA085',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0A141C',
+        'dark-on-background': '#D9E4EF',
+        'dark-surface': '#0A141C',
+        'dark-surface-dim': '#0A141C',
+        'dark-surface-bright': '#303A43',
+        'dark-surface-container-lowest': '#060F17',
+        'dark-surface-container-low': '#131D25',
+        'dark-surface-container': '#172129',
+        'dark-surface-container-high': '#212B34',
+        'dark-surface-container-highest': '#2C363F',
+        'dark-on-surface': '#D9E4EF',
+        'dark-on-surface-variant': '#BFC9BF',
+        'dark-outline': '#89938A',
+        'dark-outline-variant': '#404941',
+        'dark-inverse-surface': '#D9E4EF',
+        'dark-inverse-on-surface': '#28313A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Albert Sans"', 'sans-serif'],
+        'headline': ['"Albert Sans"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'drawer-enter': '220ms',
+        'drawer-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'drawer-enter': '0ms',
+        'drawer-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Drawer Scrim -->
+    <div id="drawer-scrim" class="fixed inset-0 z-40 bg-light-on-surface/30 transition-opacity duration-drawer-enter" hidden aria-hidden="true"></div>
+
+    <!-- Slide-over Navigation Drawer (Hidden by default on Mobile) -->
+    <aside id="app-sidebar" aria-label="주 메뉴" class="fixed inset-y-0 left-0 z-50 w-[280px] min-h-[884px] bg-light-surface-container-low border-r border-light-outline-variant flex flex-col justify-between transform -translate-x-full transition-transform duration-drawer-enter ease-drawer-enter" data-stitch-vh="min-h-[884px]===min-h-screen">
+      <!-- Drawer Top: Brand + New Chat -->
+      <div class="flex flex-col gap-gutter-lg p-gutter-lg border-b border-light-outline-variant">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">policy</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface leading-tight">Grounding Desk</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">사내 지식 AI</span>
+            </div>
+          </div>
+          <button id="drawer-close-btn" type="button" aria-label="메뉴 닫기" class="inline-flex items-center justify-center w-[40px] h-[40px] rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- COMPONENT: button-with-icon -->
+        <button id="new-chat-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg border border-light-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_comment</span>
+          <span data-design-text-token="label-lg">새 대화 시작</span>
+        </button>
+      </div>
+
+      <!-- Drawer Middle: Past Conversations -->
+      <nav aria-label="과거 대화 이력" class="flex-1 overflow-y-auto p-gutter-md flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="mono-sm" class="px-gutter-sm font-mono text-mono-sm text-light-on-surface-variant">오늘</span>
+          <button type="button" data-history-item="active" class="w-full text-left px-gutter-md py-gutter-sm rounded bg-light-primary-tint text-light-on-primary-tint border border-light-primary/30 flex items-center gap-gutter-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">chat_bubble</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">2026년 연차 이월 및 사용 규정</span>
+          </button>
+          <button type="button" data-history-item="empty" class="w-full text-left px-gutter-md py-gutter-sm rounded text-light-on-surface hover:bg-light-surface-container flex items-center gap-gutter-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant shrink-0" aria-hidden="true">chat_bubble_outline</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">해외 출장 숙박비 정산 한도</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="mono-sm" class="px-gutter-sm font-mono text-mono-sm text-light-on-surface-variant">지난 7일</span>
+          <button type="button" data-history-item="active" class="w-full text-left px-gutter-md py-gutter-sm rounded text-light-on-surface hover:bg-light-surface-container flex items-center gap-gutter-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant shrink-0" aria-hidden="true">chat_bubble_outline</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">사외망 VPN 접속 오류 조치 방법</span>
+          </button>
+          <button type="button" data-history-item="active" class="w-full text-left px-gutter-md py-gutter-sm rounded text-light-on-surface hover:bg-light-surface-container flex items-center gap-gutter-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant shrink-0" aria-hidden="true">chat_bubble_outline</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">법인카드 야근 식대 증빙 기준</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Drawer Bottom: Admin Menu (Role-gated) + User Profile -->
+      <div class="p-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-md bg-light-surface-container-low">
+        <a href="../admin-knowledge-mobile/AdminKnowledgeMobile.html" class="w-full min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-primary hover:bg-light-primary-tint hover:text-light-on-primary-tint flex items-center justify-between gap-gutter-sm transition-colors duration-state-change">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">folder_managed</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">지식 관리(어드민)</span>
+          </span>
+          <span data-design-text-token="mono-sm" class="px-gutter-xs py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm">ADMIN</span>
+        </a>
+
+        <div class="flex items-center gap-gutter-md px-gutter-xs py-gutter-xs">
+          <div class="w-9 h-9 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0 font-headline text-label-lg">
+            김
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface truncate">김서연 매니저</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">경영지원본부 · 관리자 권한</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Sticky Top Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <!-- COMPONENT: button-icon -->
+      <button id="drawer-open-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="메뉴 열기" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change shrink-0">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+      </button>
+
+      <div class="flex flex-col items-center min-w-0">
+        <span id="mobile-header-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface truncate">2026년 연차 이월 및 사용 규정</span>
+      </div>
+
+      <button id="mobile-new-chat-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="새 대화 시작" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change shrink-0">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit_square</span>
+      </button>
+    </header>
+
+    <!-- Main Scrollable Chat Container -->
+    <main class="flex-1 w-full px-gutter-lg py-gutter-lg pb-36 flex flex-col gap-gutter-lg">
+
+      <!-- STATE 1: Empty / Initial State (Shown when "새 대화 시작" is tapped) -->
+      <section id="empty-state-view" aria-label="초기 안내 화면" class="flex-1 flex flex-col justify-center items-start gap-gutter-lg py-gutter-lg" hidden>
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="mono-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-primary-tint text-light-on-primary-tint font-mono text-mono-sm border border-light-primary/20 w-fit">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified_user</span>
+            근거 기반 사내 지식 AI
+          </span>
+          <h1 data-design-text-token="display-md-mobile" class="font-headline text-display-md-mobile text-light-on-surface text-balance">
+            사내 규정과 매뉴얼을 바로 찾아드립니다
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            인사·복지 규정, 보안 지침, 경비 정산 매뉴얼 등 승인된 사내 문서를 바탕으로 출처와 함께 정확한 답변을 제공합니다.
+          </p>
+        </div>
+
+        <div class="w-full flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">자주 묻는 질문 예시</span>
+          <div class="flex flex-col gap-gutter-sm">
+            <button type="button" data-faq-prompt="미사용 연차는 다음 해로 이월할 수 있나요?" class="text-left p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary hover:bg-light-primary-tint/50 flex flex-col gap-gutter-xs transition-colors duration-state-change">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">인사 · 복리후생</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">미사용 연차는 다음 해로 이월할 수 있나요?</span>
+            </button>
+
+            <button type="button" data-faq-prompt="해외 출장 시 숙박비와 일비 정산 한도를 알려주세요." class="text-left p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary hover:bg-light-primary-tint/50 flex flex-col gap-gutter-xs transition-colors duration-state-change">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">재무 · 경비 정산</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">해외 출장 시 숙박비와 일비 정산 한도를 알려주세요.</span>
+            </button>
+
+            <button type="button" data-faq-prompt="외부 반출용 USB 사용 및 보안 승인 절차가 어떻게 되나요?" class="text-left p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary hover:bg-light-primary-tint/50 flex flex-col gap-gutter-xs transition-colors duration-state-change">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">정보보안 · IT</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">외부 반출용 USB 사용 및 보안 승인 절차가 어떻게 되나요?</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATE 2: Active Conversation Thread -->
+      <section id="active-chat-view" aria-label="대화 내용" class="flex flex-col gap-gutter-lg">
+
+        <!-- Turn 1: User Question -->
+        <div class="flex justify-end">
+          <div class="max-w-[88%] px-gutter-md py-gutter-md rounded-md bg-light-primary text-light-on-primary">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">
+              미사용 연차를 다음 해로 이월할 수 있나요? 최대 며칠까지, 언제까지 써야 하는지 알려주세요.
+            </p>
+          </div>
+        </div>
+
+        <!-- Turn 1: AI Grounded Streaming Answer -->
+        <article class="flex flex-col gap-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg">
+          <div class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="w-6 h-6 rounded-sm bg-light-primary-tint text-light-on-primary-tint flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+              </span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">사내 지식 AI</span>
+              <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-sm bg-info-container text-on-info-container font-mono text-mono-sm shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-info" aria-hidden="true"></span>
+                <span data-design-text-token="mono-sm">스트리밍 중</span>
+              </span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">14:22</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+              네, 당해 연도에 사용하지 못한 연차유급휴가는 <strong class="font-semibold text-light-primary">연차 저축(이월) 제도</strong>를 통해 다음 해로 이월하여 사용할 수 있습니다.
+            </p>
+            <ul class="flex flex-col gap-gutter-xs pl-gutter-lg list-disc text-light-on-surface">
+              <li data-design-text-token="body-md" class="font-body text-body-md">
+                <strong class="font-semibold">이월 한도:</strong> 연간 최대 <span class="font-mono text-mono-md tabular-nums">5일</span>까지 다음 연도로 이월 가능합니다.
+              </li>
+              <li data-design-text-token="body-md" class="font-body text-body-md">
+                <strong class="font-semibold">사용 기한:</strong> 다음 연도 <span class="font-mono text-mono-md tabular-nums">6월 30일</span>까지 사용해야 하며 미사용 시 소멸됩니다.
+              </li>
+              <li data-design-text-token="body-md" class="font-body text-body-md">
+                <strong class="font-semibold">신청 절차:</strong> 매년 <span class="font-mono text-mono-md tabular-nums">12월 15일</span>까지 HR 포털에서 부서장 승인을 완료하세요.<span class="inline-block w-2 h-4 ml-1 align-middle bg-light-primary" aria-hidden="true"></span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- 1) Source Citations Area -->
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">참고한 원본 문서 출처</span>
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+              <!-- COMPONENT: chip-with-icon -->
+              <button type="button" data-citation-btn data-citation-title="2026_취업규칙_v3.2.pdf · 제14조 (p.8)" data-citation-excerpt="제14조(연차유급휴가의 이월) 직원은 당해 연도 미사용 연차 중 최대 5일까지 다음 연도로 이월 신청할 수 있으며, 이월된 휴가는 익년 6월 30일까지 사용하여야 한다." data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low text-light-on-surface font-mono text-mono-sm border border-light-outline-variant hover:border-light-secondary hover:bg-light-secondary-container text-left">
+                <span class="material-symbols-outlined text-[16px] text-light-primary shrink-0" aria-hidden="true">description</span>
+                <span data-design-text-token="mono-sm">2026_취업규칙_v3.2.pdf · p.8</span>
+              </button>
+
+              <button type="button" data-citation-btn data-citation-title="복리후생_및_휴가제도_가이드.md · §3.2" data-citation-excerpt="연차 이월 신청은 매년 12월 1일~12월 15일 HR 포털에서 접수하며, 팀장/부서장 결재 완료 건에 한해 익년 1월 1일 자동 반영됩니다." data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low text-light-on-surface font-mono text-mono-sm border border-light-outline-variant hover:border-light-secondary hover:bg-light-secondary-container text-left">
+                <span class="material-symbols-outlined text-[16px] text-light-primary shrink-0" aria-hidden="true">article</span>
+                <span data-design-text-token="mono-sm">복리후생_가이드.md · §3.2</span>
+              </button>
+            </div>
+
+            <div id="citation-preview-box" class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs" hidden>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span id="citation-preview-title" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary"></span>
+                <button id="citation-preview-close" type="button" aria-label="출처 미리보기 닫기" class="text-light-on-surface-variant">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+                </button>
+              </div>
+              <p id="citation-preview-excerpt" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface"></p>
+            </div>
+          </div>
+
+          <!-- 2) Feedback Buttons (Touch-friendly) -->
+          <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">도움이 되었나요?</span>
+            <button type="button" data-feedback-btn="like" aria-pressed="false" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-md border border-light-outline-variant hover:border-light-primary hover:bg-light-primary-tint transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">thumb_up</span>
+              <span data-design-text-token="label-md">좋아요</span>
+            </button>
+            <button type="button" data-feedback-btn="dislike" aria-pressed="false" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-md border border-light-outline-variant hover:border-light-error hover:bg-light-error-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">thumb_down</span>
+              <span data-design-text-token="label-md">아쉬워요</span>
+            </button>
+          </div>
+
+          <!-- 3) Follow-up Questions (Wrapped Chips) -->
+          <div class="flex flex-col gap-gutter-xs pt-gutter-xs">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">이어서 물어보기</span>
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+              <button type="button" data-followup-chip data-component-id="chip-action" data-component-type="chip" data-component-variant="suggestion" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-md border border-light-outline-variant hover:border-light-primary hover:bg-light-primary-tint text-left">
+                <span class="material-symbols-outlined text-[16px] text-light-primary shrink-0" aria-hidden="true">subdirectory_arrow_right</span>
+                <span data-design-text-token="label-md">잔여 연차 수당 지급일은 언제인가요?</span>
+              </button>
+              <button type="button" data-followup-chip data-component-id="chip-action" data-component-type="chip" data-component-variant="suggestion" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-md border border-light-outline-variant hover:border-light-primary hover:bg-light-primary-tint text-left">
+                <span class="material-symbols-outlined text-[16px] text-light-primary shrink-0" aria-hidden="true">subdirectory_arrow_right</span>
+                <span data-design-text-token="label-md">반차도 이월 연차로 사용 가능한가요?</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Turn 2: User Question (No Grounding) -->
+        <div class="flex justify-end">
+          <div class="max-w-[88%] px-gutter-md py-gutter-md rounded-md bg-light-primary text-light-on-primary">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">
+              내년 상반기 판교 사옥 구내식당 위탁업체 변경 계획이 확정되었나요?
+            </p>
+          </div>
+        </div>
+
+        <!-- Turn 2: Unanswerable Fallback State -->
+        <article aria-label="근거 문서 미발견 안내" class="flex flex-col gap-gutter-sm bg-warning-container/40 border border-warning/40 rounded-md p-gutter-lg">
+          <div class="flex items-center justify-between gap-gutter-sm pb-gutter-xs border-b border-warning/20">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-6 h-6 rounded-sm bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">search_off</span>
+              </span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">관련 근거 문서를 찾지 못했습니다</span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">14:24</span>
+          </div>
+
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface text-pretty">
+            등록된 사내 문서에서 <strong>‘구내식당 위탁업체 변경’</strong>에 관한 공식 근거 자료를 찾을 수 없어 답변을 생성하지 않았습니다. 확인되지 않은 내용은 추측하지 않으니 담당 부서에 문의해 주세요.
+          </p>
+
+          <span data-design-text-token="mono-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-sm border border-light-outline-variant w-fit">
+            <span class="material-symbols-outlined text-[16px] text-warning shrink-0" aria-hidden="true">support_agent</span>
+            총무시설팀 (내선 4120)
+          </span>
+        </article>
+
+      </section>
+    </main>
+
+    <!-- Fixed Bottom Input Bar -->
+    <div class="sticky bottom-0 z-20 bg-light-surface/95 border-t border-light-outline-variant px-gutter-lg py-gutter-sm">
+      <form id="chat-input-form" class="flex flex-col gap-gutter-xs">
+        <div class="flex items-end gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-container-lowest border border-light-outline-variant focus-within:border-light-primary focus-within:ring-1 focus-within:ring-light-primary">
+          <label for="chat-query-input" class="sr-only">사내 문서 관련 질문 입력</label>
+          <textarea id="chat-query-input" rows="1" placeholder="사내 규정, 매뉴얼에 대해 질문하세요..." class="flex-1 resize-none border-0 bg-transparent px-gutter-sm py-gutter-sm text-body-md font-body text-light-on-surface placeholder:text-light-on-surface-variant/60 focus:ring-0 focus:outline-none min-h-[44px]"></textarea>
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" aria-label="질문 전송" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary border border-light-primary hover:bg-light-primary-container transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('app-sidebar');
+      var scrim = document.getElementById('drawer-scrim');
+      var openBtn = document.getElementById('drawer-open-btn');
+      var closeBtn = document.getElementById('drawer-close-btn');
+      var emptyView = document.getElementById('empty-state-view');
+      var activeView = document.getElementById('active-chat-view');
+      var newChatBtn = document.getElementById('new-chat-btn');
+      var mobileNewChatBtn = document.getElementById('mobile-new-chat-btn');
+      var mobileTitle = document.getElementById('mobile-header-title');
+      var queryInput = document.getElementById('chat-query-input');
+
+      function openDrawer() {
+        sidebar.classList.remove('-translate-x-full');
+        scrim.hidden = false;
+      }
+      function closeDrawer() {
+        sidebar.classList.add('-translate-x-full');
+        scrim.hidden = true;
+      }
+
+      if (openBtn) openBtn.addEventListener('click', openDrawer);
+      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+      if (scrim) scrim.addEventListener('click', closeDrawer);
+
+      function showEmptyState() {
+        emptyView.hidden = false;
+        activeView.hidden = true;
+        if (mobileTitle) mobileTitle.textContent = '새 대화';
+        closeDrawer();
+      }
+      function showActiveState(title) {
+        emptyView.hidden = true;
+        activeView.hidden = false;
+        if (mobileTitle) mobileTitle.textContent = title || '2026년 연차 이월 및 사용 규정';
+        closeDrawer();
+      }
+
+      if (newChatBtn) newChatBtn.addEventListener('click', showEmptyState);
+      if (mobileNewChatBtn) mobileNewChatBtn.addEventListener('click', showEmptyState);
+
+      document.querySelectorAll('[data-history-item]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = btn.getAttribute('data-history-item');
+          var label = btn.textContent.trim();
+          if (mode === 'empty') showEmptyState();
+          else showActiveState(label);
+        });
+      });
+
+      document.querySelectorAll('[data-faq-prompt], [data-followup-chip]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var promptText = btn.getAttribute('data-faq-prompt') || btn.textContent.trim();
+          if (queryInput) {
+            queryInput.value = promptText;
+            queryInput.focus();
+          }
+        });
+      });
+
+      var previewBox = document.getElementById('citation-preview-box');
+      var previewTitle = document.getElementById('citation-preview-title');
+      var previewExcerpt = document.getElementById('citation-preview-excerpt');
+      var previewClose = document.getElementById('citation-preview-close');
+
+      document.querySelectorAll('[data-citation-btn]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          previewTitle.textContent = btn.getAttribute('data-citation-title');
+          previewExcerpt.textContent = btn.getAttribute('data-citation-excerpt');
+          previewBox.hidden = false;
+        });
+      });
+      if (previewClose) {
+        previewClose.addEventListener('click', function () {
+          previewBox.hidden = true;
+        });
+      }
+
+      document.querySelectorAll('[data-feedback-btn]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var isPressed = btn.getAttribute('aria-pressed') === 'true';
+          document.querySelectorAll('[data-feedback-btn]').forEach(function (other) {
+            other.setAttribute('aria-pressed', 'false');
+            other.classList.remove('bg-light-primary-tint', 'border-light-primary', 'text-light-on-primary-tint');
+          });
+          if (!isPressed) {
+            btn.setAttribute('aria-pressed', 'true');
+            btn.classList.add('bg-light-primary-tint', 'border-light-primary', 'text-light-on-primary-tint');
+          }
+        });
+      });
+
+      var form = document.getElementById('chat-input-form');
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (queryInput && queryInput.value.trim()) {
+            showActiveState(queryInput.value.trim());
+            queryInput.value = '';
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

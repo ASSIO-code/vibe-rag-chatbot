@@ -1,0 +1,31 @@
+import { NextResponse } from 'next/server';
+
+import { generateFollowUpSuggestions } from '@/features/chat/server';
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    const question =
+      typeof body.question === 'string' ? body.question.trim() : '';
+    const answer = typeof body.answer === 'string' ? body.answer.trim() : '';
+    const snippets = Array.isArray(body.snippets)
+      ? body.snippets.filter((item: unknown): item is string => typeof item === 'string')
+      : [];
+
+    if (!question || !answer || snippets.length === 0) {
+      return NextResponse.json({ suggestions: [] });
+    }
+
+    const suggestions = await generateFollowUpSuggestions({
+      question,
+      answer,
+      snippets,
+    });
+
+    return NextResponse.json({ suggestions });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : '추천 질문 생성 중 오류가 발생했습니다.';
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
