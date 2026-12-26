@@ -1,8 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import { createSupabaseBrowserClient } from "@/shared/supabase/client";
 import { MaterialIcon } from "@/shared/ui";
+
+export interface SidebarUser {
+  email: string;
+  role: "admin" | "employee";
+  department: string | null;
+}
 
 interface AppSidebarProps {
   isOpen: boolean;
@@ -10,6 +18,7 @@ interface AppSidebarProps {
   navContent?: React.ReactNode;
   topAction?: React.ReactNode;
   userSlot?: React.ReactNode;
+  user?: SidebarUser | null;
 }
 
 export function AppSidebar({
@@ -18,9 +27,29 @@ export function AppSidebar({
   navContent,
   topAction,
   userSlot,
+  user,
 }: AppSidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const isAdmin = pathname.startsWith("/admin");
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  async function handleLogout() {
+    setIsLoggingOut(true);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      await supabase.auth.signOut();
+      router.push("/login");
+      router.refresh();
+    } finally {
+      setIsLoggingOut(false);
+    }
+  }
+
+  const roleLabel = user?.role === "admin" ? "관리자" : "임직원";
+  const subLabel = user
+    ? [user.department ?? "부서 미지정", roleLabel].join(" · ")
+    : "로그인이 필요합니다";
 
   return (
     <>
@@ -109,21 +138,42 @@ export function AppSidebar({
             </span>
           </Link>
 
-          {userSlot ?? (
-            <div className="flex items-center gap-gutter-md px-gutter-xs py-gutter-xs">
-              <div className="w-9 h-9 rounded-full bg-light-surface-container text-light-on-surface-variant flex items-center justify-center shrink-0">
-                <MaterialIcon name="person" className="text-[18px]" />
+          {userSlot ??
+            (user ? (
+              <div className="flex items-center justify-between gap-gutter-sm px-gutter-xs py-gutter-xs">
+                <div className="flex items-center gap-gutter-sm min-w-0">
+                  <div className="w-9 h-9 rounded-full bg-light-primary-tint text-light-on-primary-tint flex items-center justify-center shrink-0 font-label text-label-lg uppercase">
+                    {user.email.slice(0, 1) || "U"}
+                  </div>
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-label text-label-md text-light-on-surface truncate">
+                      {user.email}
+                    </span>
+                    <span className="font-body text-body-sm text-light-on-surface-variant truncate">
+                      {subLabel}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={isLoggingOut}
+                  onClick={() => void handleLogout()}
+                  aria-label="로그아웃"
+                  title="로그아웃"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-error hover:border-light-error transition-colors shrink-0 disabled:opacity-50"
+                >
+                  <MaterialIcon name="logout" className="text-[18px]" />
+                </button>
               </div>
-              <div className="flex flex-col min-w-0">
-                <span className="font-label text-label-lg text-light-on-surface truncate">
-                  로그인 사용자
-                </span>
-                <span className="font-body text-body-sm text-light-on-surface-variant truncate">
-                  부서 · 권한 정보 없음
-                </span>
-              </div>
-            </div>
-          )}
+            ) : (
+              <Link
+                href="/login"
+                className="w-full min-h-[44px] px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-primary-tint hover:text-light-on-primary-tint flex items-center justify-center gap-gutter-sm font-label text-label-lg transition-colors duration-state-change"
+              >
+                <MaterialIcon name="login" className="text-[18px]" />
+                <span>로그인</span>
+              </Link>
+            ))}
         </div>
       </aside>
     </>

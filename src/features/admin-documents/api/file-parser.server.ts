@@ -22,6 +22,12 @@ export async function extractTextFromFile(
     const parser = new PDFParse({ data: buffer });
     try {
       const result = await parser.getText();
+      if (Array.isArray(result.pages) && result.pages.length > 0) {
+        return result.pages
+          .map((page) => `[[PAGE:${page.num}]]\n${page.text.trim()}`)
+          .filter((segment) => segment.trim().length > 0)
+          .join('\n\n');
+      }
       return result.text;
     } finally {
       await parser.destroy();

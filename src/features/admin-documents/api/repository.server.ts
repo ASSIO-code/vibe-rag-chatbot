@@ -51,6 +51,8 @@ export function createSupabaseIngestRepository(): IngestRepository {
         document_id: chunk.documentId,
         chunk_index: chunk.chunkIndex,
         content: chunk.content,
+        section: chunk.section,
+        page: chunk.page,
         embedding: chunk.embedding,
       }));
 

@@ -25,6 +25,14 @@ function getFriendlyAuthError(message: string): string {
   return message;
 }
 
+function getSafeNextPath(nextPath: string | null): string {
+  if (!nextPath) return '/';
+  if (!nextPath.startsWith('/') || nextPath.startsWith('//') || nextPath.includes('\\')) {
+    return '/';
+  }
+  return nextPath;
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<AuthMode>('login');
@@ -76,8 +84,7 @@ export default function LoginPage() {
 
         if (data.session) {
           const params = new URLSearchParams(window.location.search);
-          const nextPath = params.get('next');
-          router.push(nextPath && nextPath.startsWith('/') ? nextPath : '/');
+          router.push(getSafeNextPath(params.get('next')));
           router.refresh();
           return;
         }
@@ -102,8 +109,7 @@ export default function LoginPage() {
       }
 
       const params = new URLSearchParams(window.location.search);
-      const nextPath = params.get('next');
-      router.push(nextPath && nextPath.startsWith('/') ? nextPath : '/');
+      router.push(getSafeNextPath(params.get('next')));
       router.refresh();
     } catch {
       setErrorMessage('Supabase 환경변수가 설정되지 않았습니다. (.env.local 확인)');

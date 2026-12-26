@@ -22,4 +22,22 @@ describe('splitDocumentText', () => {
     expect(chunks[0]?.index).toBe(0);
     expect(chunks[chunks.length - 1]?.index).toBe(chunks.length - 1);
   });
+
+  it('extracts markdown heading section and PDF page markers onto chunks', async () => {
+    const sample = [
+      '[[PAGE:1]]',
+      '# 1. 비밀번호 정책',
+      '비밀번호는 90일마다 변경합니다.',
+      '[[PAGE:2]]',
+      '## 2. 담당 부서',
+      '정보보안팀(내선 1190)으로 문의합니다.',
+    ].join('\n');
+
+    const chunks = await splitDocumentText(sample);
+    expect(chunks).toHaveLength(2);
+    expect(chunks[0]?.section).toBe('1. 비밀번호 정책');
+    expect(chunks[0]?.page).toBe(1);
+    expect(chunks[1]?.section).toBe('2. 담당 부서');
+    expect(chunks[1]?.page).toBe(2);
+  });
 });

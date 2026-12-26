@@ -19,3 +19,15 @@ export interface ChatMessage {
   followUpSuggestions: string[];
   createdAt: string;
 }
+
+export interface ConversationSummary {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface HistoryMessage {
+  role: ChatRole;
+  content: string;
+}

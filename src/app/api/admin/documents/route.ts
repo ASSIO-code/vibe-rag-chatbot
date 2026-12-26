@@ -10,6 +10,8 @@ import {
   ingestDocument,
   isSupportedDocumentFile,
   listAdminDocuments,
+  MAX_FILE_SIZE_BYTES,
+  stripHtmlToText,
   validateDocumentInput,
 } from '@/features/admin-documents/server';
 
@@ -84,12 +86,30 @@ export async function POST(request: Request) {
         );
       }
 
+      if (file.size > MAX_FILE_SIZE_BYTES) {
+        return NextResponse.json(
+          { error: '파일 크기는 최대 50MB까지 업로드할 수 있습니다.' },
+          { status: 400 },
+        );
+      }
+
+      const validation = validateDocumentInput({
+        sourceType,
+        metadata,
+      });
+      if (!validation.valid) {
+        return NextResponse.json(
+          { error: validation.errors.join(' ') },
+          { status: 400 },
+        );
+      }
+
       const buffer = Buffer.from(await file.arrayBuffer());
       rawText = await extractTextFromFile(file.name, buffer);
     } else {
       const body = await request.json();
       sourceType = (body.sourceType ?? 'text') as DocumentSourceType;
-      url = body.url ? String(body.url) : undefined;
+      url = body.url ? String(body.url).trim() : undefined;
       rawText = body.content ? String(body.content) : '';
       metadata = {
         title: String(body.title ?? ''),
@@ -101,30 +121,57 @@ export async function POST(request: Request) {
         ),
       };
 
+      const validation = validateDocumentInput({
+        sourceType,
+        metadata,
+        content: sourceType === 'text' ? rawText : undefined,
+        url,
+      });
+
+      if (!validation.valid) {
+        return NextResponse.json(
+          { error: validation.errors.join(' ') },
+          { status: 400 },
+        );
+      }
+
       if (sourceType === 'url' && url) {
-        const fetched = await fetch(url);
+        let fetched: Response;
+        try {
+          fetched = await fetch(url, {
+            redirect: 'error',
+            signal: AbortSignal.timeout(10_000),
+          });
+        } catch {
+          return NextResponse.json(
+            {
+              error:
+                'URL 문서를 불러오지 못했습니다. (접근 불가, 리다이렉트 또는 시간 초과)',
+            },
+            { status: 400 },
+          );
+        }
+
         if (!fetched.ok) {
           return NextResponse.json(
             { error: `URL 문서를 불러오지 못했습니다. (HTTP ${fetched.status})` },
             { status: 400 },
           );
         }
-        rawText = await fetched.text();
+
+        const fetchedContentType = fetched.headers.get('content-type') ?? '';
+        const bodyText = await fetched.text();
+        rawText = fetchedContentType.includes('text/html')
+          ? stripHtmlToText(bodyText)
+          : bodyText;
+
+        if (!rawText.trim()) {
+          return NextResponse.json(
+            { error: 'URL에서 추출할 수 있는 텍스트 본문이 없습니다.' },
+            { status: 400 },
+          );
+        }
       }
-    }
-
-    const validation = validateDocumentInput({
-      sourceType,
-      metadata,
-      content: sourceType === 'text' ? rawText : undefined,
-      url,
-    });
-
-    if (!validation.valid) {
-      return NextResponse.json(
-        { error: validation.errors.join(' ') },
-        { status: 400 },
-      );
     }
 
     const result = await ingestDocument(

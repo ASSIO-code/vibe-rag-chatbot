@@ -34,4 +34,20 @@ describe('parseFollowUpSuggestions', () => {
   it('returns an empty array for blank input', () => {
     expect(parseFollowUpSuggestions('   ')).toEqual([]);
   });
+
+  it('strips markdown json code fences before parsing JSON arrays', () => {
+    const raw = [
+      '```json',
+      '[',
+      '  "비밀번호는 몇 자리 이상으로 설정해야 하나요?",',
+      '  "보안 사고 의심 시 어디로 신고해야 하나요?"',
+      ']',
+      '```',
+    ].join('\n');
+
+    expect(parseFollowUpSuggestions(raw, 3)).toEqual([
+      '비밀번호는 몇 자리 이상으로 설정해야 하나요?',
+      '보안 사고 의심 시 어디로 신고해야 하나요?',
+    ]);
+  });
 });

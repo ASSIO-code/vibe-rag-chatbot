@@ -1,9 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type DragEvent,
+  type FormEvent,
+} from "react";
 import { MaterialIcon } from "@/shared/ui";
 import { AppSidebar } from "@/widgets/app-shell";
+
+const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
+const SUPPORTED_EXTENSIONS = [".pdf", ".docx", ".md", ".txt"];
 
 type UploadTab = "file" | "url" | "text";
 
@@ -78,6 +88,7 @@ export function AdminDocumentsWorkspace({ user }: AdminDocumentsWorkspaceProps) 
 
   // Upload form state
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [sourceUrl, setSourceUrl] = useState("");
   const [sourceText, setSourceText] = useState("");
   const [title, setTitle] = useState("");
@@ -346,7 +357,60 @@ export function AdminDocumentsWorkspace({ user }: AdminDocumentsWorkspaceProps) 
     }
   }
 
-  async function handleDeleteDocument(id: string) {
+  function handleSelectFile(file: File | null) {
+    if (!file) {
+      setSelectedFile(null);
+      return;
+    }
+    const lower = file.name.toLowerCase();
+    if (!SUPPORTED_EXTENSIONS.some((ext) => lower.endsWith(ext))) {
+      setRegisterMessage({
+        type: "error",
+        text: "지원 형식은 PDF, Word(.docx), Markdown(.md), 텍스트(.txt)입니다.",
+      });
+      return;
+    }
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+      setRegisterMessage({
+        type: "error",
+        text: "파일 크기는 최대 50MB까지 업로드할 수 있습니다.",
+      });
+      return;
+    }
+    setRegisterMessage(null);
+    setSelectedFile(file);
+    if (!title.trim()) {
+      setTitle(file.name.replace(/\.[^.]+$/, ""));
+    }
+  }
+
+  function handleFileDragOver(event: DragEvent<HTMLLabelElement>) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!isDraggingFile) setIsDraggingFile(true);
+  }
+
+  function handleFileDragLeave(event: DragEvent<HTMLLabelElement>) {
+    event.preventDefault();
+    event.stopPropagation();
+    setIsDraggingFile(false);
+  }
+
+  function handleFileDrop(event: DragEvent<HTMLLabelElement>) {
+    event.preventDefault();
+    event.stopPropagation();
+    setIsDraggingFile(false);
+    const file = event.dataTransfer.files?.[0] ?? null;
+    handleSelectFile(file);
+  }
+
+  async function handleDeleteDocument(id: string, docTitle: string) {
+    if (
+      typeof window !== "undefined" &&
+      !window.confirm(`"${docTitle}" 문서와 임베딩 데이터를 영구 삭제할까요?`)
+    ) {
+      return;
+    }
     setDeletingId(id);
     try {
       const response = await fetch(`/api/admin/documents/${id}`, {
@@ -370,16 +434,19 @@ export function AdminDocumentsWorkspace({ user }: AdminDocumentsWorkspaceProps) 
     }
   }
 
-  const roleLabel = user?.role === "admin" ? "관리자" : "임직원";
-  const subLabel = user
-    ? [user.department ?? "부서 미지정", roleLabel].join(" · ")
-    : "부서 · 권한 정보 없음";
-
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-light-surface">
       <AppSidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
+        user={user ?? null}
+        navContent={
+          <div className="px-gutter-sm py-gutter-md">
+            <p className="font-body text-body-sm text-light-on-surface-variant">
+              사내 지식 문서를 등록하고 벡터 검색 품질을 즉시 검증할 수 있습니다.
+            </p>
+          </div>
+        }
         topAction={
           <Link
             href="/"
@@ -388,23 +455,6 @@ export function AdminDocumentsWorkspace({ user }: AdminDocumentsWorkspaceProps) 
             <MaterialIcon name="arrow_back" className="text-[18px]" />
             <span>채팅으로 돌아가기</span>
           </Link>
-        }
-        userSlot={
-          user ? (
-            <div className="flex items-center gap-gutter-md px-gutter-xs py-gutter-xs">
-              <div className="w-9 h-9 rounded-full bg-light-primary-tint text-light-on-primary-tint flex items-center justify-center shrink-0 font-label text-label-lg uppercase">
-                {user.email.slice(0, 1) || "U"}
-              </div>
-              <div className="flex flex-col min-w-0">
-                <span className="font-label text-label-lg text-light-on-surface truncate">
-                  {user.email}
-                </span>
-                <span className="font-body text-body-sm text-light-on-surface-variant truncate">
-                  {subLabel}
-                </span>
-              </div>
-            </div>
-          ) : undefined
         }
       />
 
@@ -514,162 +564,196 @@ export function AdminDocumentsWorkspace({ user }: AdminDocumentsWorkspaceProps) 
                 </div>
               </div>
 
-              {activeTab === "file" && (
-                <div className="flex flex-col gap-gutter-sm">
-                  <label
-                    htmlFor="doc-file-input"
-                    className="cursor-pointer rounded-md border-2 border-dashed border-light-outline-variant bg-light-surface-container-low/60 hover:border-light-primary hover:bg-light-primary-tint/30 p-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-sm transition-colors duration-state-change"
-                  >
-                    <span className="w-11 h-11 rounded bg-light-primary-tint text-light-on-primary-tint flex items-center justify-center">
-                      <MaterialIcon name="upload_file" className="text-[24px]" />
-                    </span>
-                    <div className="flex flex-col gap-gutter-xs">
-                      <span className="font-label text-label-lg text-light-on-surface">
-                        {selectedFile ? (
-                          selectedFile.name
-                        ) : (
-                          <>
-                            <span className="hidden sm:inline">
-                              여기에 파일을 드래그 앤 드롭하거나 클릭하여 선택하세요
-                            </span>
-                            <span className="sm:hidden">
-                              탭하여 업로드할 문서를 선택하세요
-                            </span>
-                          </>
-                        )}
-                      </span>
-                      <span className="font-mono text-mono-sm text-light-on-surface-variant">
-                        지원 형식: PDF, Word(.docx), Markdown(.md), 텍스트(.txt) · 최대 50MB
-                      </span>
-                    </div>
-                    <input
-                      id="doc-file-input"
-                      type="file"
-                      accept=".pdf,.docx,.md,.txt"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0] ?? null;
-                        setSelectedFile(file);
-                        if (file && !title.trim()) {
-                          setTitle(file.name.replace(/\.[^.]+$/, ""));
-                        }
-                      }}
-                      className="sr-only"
-                    />
-                  </label>
-                </div>
-              )}
-
-              {activeTab === "url" && (
-                <div className="flex flex-col gap-gutter-xs">
-                  <label className="flex flex-col gap-gutter-xs w-full">
-                    <span className="font-label text-label-md text-light-on-surface">
-                      사내 위키 / 노션 / Confluence URL
-                    </span>
-                    <input
-                      type="url"
-                      value={sourceUrl}
-                      onChange={(e) => setSourceUrl(e.target.value)}
-                      placeholder="https://wiki.corp.internal/..."
-                      className="w-full min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface font-body text-body-md border border-light-outline-variant placeholder:text-light-on-surface-variant/60 focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
-                    />
-                  </label>
-                </div>
-              )}
-
-              {activeTab === "text" && (
-                <div className="flex flex-col gap-gutter-xs">
-                  <label className="flex flex-col gap-gutter-xs w-full">
-                    <span className="font-label text-label-md text-light-on-surface">
-                      지식 본문 직접 붙여넣기
-                    </span>
-                    <textarea
-                      rows={4}
-                      value={sourceText}
-                      onChange={(e) => setSourceText(e.target.value)}
-                      placeholder="사내 공지사항이나 규정 원문을 여기에 붙여넣으세요..."
-                      className="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface font-body text-body-md border border-light-outline-variant placeholder:text-light-on-surface-variant/60 focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
-                    />
-                  </label>
-                </div>
-              )}
-
-              {/* Metadata Form */}
+              {/* Document Source + Metadata Form */}
               <form
                 onSubmit={handleRegisterSubmit}
-                className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md pt-gutter-sm border-t border-light-outline-variant"
+                className="flex flex-col gap-gutter-lg"
               >
-                <label className="sm:col-span-2 flex flex-col gap-gutter-xs">
-                  <span className="font-label text-label-md text-light-on-surface">
-                    문서명
-                  </span>
-                  <input
-                    type="text"
-                    required
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="예: 2026년 정보보안 운영 지침"
-                    className="w-full min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface font-body text-body-md border border-light-outline-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
-                  />
-                </label>
+                {activeTab === "file" && (
+                  <div className="flex flex-col gap-gutter-sm">
+                    <label
+                      htmlFor="doc-file-input"
+                      onDragEnter={handleFileDragOver}
+                      onDragOver={handleFileDragOver}
+                      onDragLeave={handleFileDragLeave}
+                      onDrop={handleFileDrop}
+                      className={`cursor-pointer rounded-md border-2 border-dashed p-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-sm transition-colors duration-state-change ${
+                        isDraggingFile
+                          ? "border-light-primary bg-light-primary-tint/40"
+                          : "border-light-outline-variant bg-light-surface-container-low/60 hover:border-light-primary hover:bg-light-primary-tint/30"
+                      }`}
+                    >
+                      <span className="w-11 h-11 rounded bg-light-primary-tint text-light-on-primary-tint flex items-center justify-center">
+                        <MaterialIcon name="upload_file" className="text-[24px]" />
+                      </span>
+                      <div className="flex flex-col gap-gutter-xs">
+                        <span className="font-label text-label-lg text-light-on-surface">
+                          {selectedFile ? (
+                            selectedFile.name
+                          ) : (
+                            <>
+                              <span className="hidden sm:inline">
+                                여기에 파일을 드래그 앤 드롭하거나 클릭하여 선택하세요
+                              </span>
+                              <span className="sm:hidden">
+                                탭하여 업로드할 문서를 선택하세요
+                              </span>
+                            </>
+                          )}
+                        </span>
+                        <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                          지원 형식: PDF, Word(.docx), Markdown(.md), 텍스트(.txt) · 최대 50MB
+                        </span>
+                      </div>
+                      <input
+                        id="doc-file-input"
+                        name="file"
+                        type="file"
+                        accept=".pdf,.docx,.md,.txt"
+                        onChange={(e) => {
+                          handleSelectFile(e.target.files?.[0] ?? null);
+                        }}
+                        className="sr-only"
+                      />
+                    </label>
+                  </div>
+                )}
 
-                <label className="flex flex-col gap-gutter-xs">
-                  <span className="font-label text-label-md text-light-on-surface">
-                    카테고리
-                  </span>
-                  <select
-                    required
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="w-full min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface font-body text-body-md border border-light-outline-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
+                {activeTab === "url" && (
+                  <div className="flex flex-col gap-gutter-xs">
+                    <label
+                      htmlFor="doc-url-input"
+                      className="flex flex-col gap-gutter-xs w-full"
+                    >
+                      <span className="font-label text-label-md text-light-on-surface">
+                        문서 URL (http/https 공개 주소)
+                      </span>
+                      <input
+                        id="doc-url-input"
+                        name="url"
+                        type="url"
+                        required
+                        value={sourceUrl}
+                        onChange={(e) => setSourceUrl(e.target.value)}
+                        placeholder="https://docs.example.com/policy"
+                        className="w-full min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface font-body text-body-md border border-light-outline-variant placeholder:text-light-on-surface-variant/60 focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
+                      />
+                    </label>
+                  </div>
+                )}
+
+                {activeTab === "text" && (
+                  <div className="flex flex-col gap-gutter-xs">
+                    <label
+                      htmlFor="doc-text-input"
+                      className="flex flex-col gap-gutter-xs w-full"
+                    >
+                      <span className="font-label text-label-md text-light-on-surface">
+                        지식 본문 직접 붙여넣기
+                      </span>
+                      <textarea
+                        id="doc-text-input"
+                        name="content"
+                        required
+                        rows={4}
+                        value={sourceText}
+                        onChange={(e) => setSourceText(e.target.value)}
+                        placeholder="사내 공지사항이나 규정 원문을 여기에 붙여넣으세요..."
+                        className="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface font-body text-body-md border border-light-outline-variant placeholder:text-light-on-surface-variant/60 focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
+                      />
+                    </label>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
+                  <label
+                    htmlFor="doc-title-input"
+                    className="sm:col-span-2 flex flex-col gap-gutter-xs"
                   >
-                    <option value="" disabled>
-                      카테고리 선택
-                    </option>
-                    <option value="인사">인사 · 복리후생</option>
-                    <option value="보안">정보보안 · IT</option>
-                    <option value="재무">재무 · 경비 정산</option>
-                    <option value="총무">총무 · 시설</option>
-                  </select>
-                </label>
-
-                <label className="flex flex-col gap-gutter-xs">
-                  <span className="font-label text-label-md text-light-on-surface">
-                    문서 버전
-                  </span>
-                  <input
-                    type="text"
-                    value={versionInput}
-                    onChange={(e) => setVersionInput(e.target.value)}
-                    placeholder="예: 1.0"
-                    className="w-full min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-md tabular-nums border border-light-outline-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
-                  />
-                </label>
-
-                {registerMessage ? (
-                  <p
-                    className={`sm:col-span-2 rounded px-gutter-md py-gutter-sm text-body-sm ${
-                      registerMessage.type === "success"
-                        ? "bg-success-container text-on-success-container"
-                        : "bg-light-error-container text-light-on-error-container"
-                    }`}
-                  >
-                    {registerMessage.text}
-                  </p>
-                ) : null}
-
-                <div className="sm:col-span-2 flex justify-end pt-gutter-xs">
-                  <button
-                    type="submit"
-                    disabled={isRegistering}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-xl py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg border border-light-primary hover:bg-light-primary-container transition-colors duration-state-change disabled:opacity-50"
-                  >
-                    <MaterialIcon name="publish" className="text-[18px]" />
-                    <span>
-                      {isRegistering
-                        ? "임베딩 처리 중..."
-                        : "문서 등록 및 임베딩 시작"}
+                    <span className="font-label text-label-md text-light-on-surface">
+                      문서명
                     </span>
-                  </button>
+                    <input
+                      id="doc-title-input"
+                      name="title"
+                      type="text"
+                      required
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="예: 2026년 정보보안 운영 지침"
+                      className="w-full min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface font-body text-body-md border border-light-outline-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
+                    />
+                  </label>
+
+                  <label
+                    htmlFor="doc-category-select"
+                    className="flex flex-col gap-gutter-xs"
+                  >
+                    <span className="font-label text-label-md text-light-on-surface">
+                      카테고리
+                    </span>
+                    <select
+                      id="doc-category-select"
+                      name="category"
+                      required
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value)}
+                      className="w-full min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface font-body text-body-md border border-light-outline-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
+                    >
+                      <option value="" disabled>
+                        카테고리 선택
+                      </option>
+                      <option value="인사">인사 · 복리후생</option>
+                      <option value="보안">정보보안 · IT</option>
+                      <option value="재무">재무 · 경비 정산</option>
+                      <option value="총무">총무 · 시설</option>
+                    </select>
+                  </label>
+
+                  <label
+                    htmlFor="doc-version-input"
+                    className="flex flex-col gap-gutter-xs"
+                  >
+                    <span className="font-label text-label-md text-light-on-surface">
+                      문서 버전
+                    </span>
+                    <input
+                      id="doc-version-input"
+                      name="version"
+                      type="text"
+                      value={versionInput}
+                      onChange={(e) => setVersionInput(e.target.value)}
+                      placeholder="예: 1.0"
+                      className="w-full min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-md tabular-nums border border-light-outline-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
+                    />
+                  </label>
+
+                  {registerMessage ? (
+                    <p
+                      className={`sm:col-span-2 rounded px-gutter-md py-gutter-sm text-body-sm ${
+                        registerMessage.type === "success"
+                          ? "bg-success-container text-on-success-container"
+                          : "bg-light-error-container text-light-on-error-container"
+                      }`}
+                    >
+                      {registerMessage.text}
+                    </p>
+                  ) : null}
+
+                  <div className="sm:col-span-2 flex justify-end pt-gutter-xs">
+                    <button
+                      type="submit"
+                      disabled={isRegistering}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-xl py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg border border-light-primary hover:bg-light-primary-container transition-colors duration-state-change disabled:opacity-50"
+                    >
+                      <MaterialIcon name="publish" className="text-[18px]" />
+                      <span>
+                        {isRegistering
+                          ? "임베딩 처리 중..."
+                          : "문서 등록 및 임베딩 시작"}
+                      </span>
+                    </button>
+                  </div>
                 </div>
               </form>
             </div>
@@ -700,6 +784,7 @@ export function AdminDocumentsWorkspace({ user }: AdminDocumentsWorkspaceProps) 
                 </label>
                 <input
                   id="test-query-input"
+                  name="testQuery"
                   type="text"
                   value={testQuery}
                   onChange={(e) => setTestQuery(e.target.value)}
@@ -792,6 +877,8 @@ export function AdminDocumentsWorkspace({ user }: AdminDocumentsWorkspaceProps) 
                 </div>
 
                 <select
+                  id="doc-category-filter"
+                  name="categoryFilter"
                   aria-label="카테고리 필터"
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
@@ -805,6 +892,8 @@ export function AdminDocumentsWorkspace({ user }: AdminDocumentsWorkspaceProps) 
                 </select>
 
                 <select
+                  id="doc-status-filter"
+                  name="statusFilter"
                   aria-label="처리 상태 필터"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
@@ -892,7 +981,7 @@ export function AdminDocumentsWorkspace({ user }: AdminDocumentsWorkspaceProps) 
                             <button
                               type="button"
                               disabled={deletingId === doc.id}
-                              onClick={() => void handleDeleteDocument(doc.id)}
+                              onClick={() => void handleDeleteDocument(doc.id, doc.title)}
                               className="inline-flex items-center gap-1 px-gutter-sm py-1 rounded border border-light-outline-variant text-light-on-surface-variant hover:text-light-error hover:border-light-error transition-colors disabled:opacity-50"
                             >
                               <MaterialIcon name="delete" className="text-[16px]" />
@@ -968,12 +1057,28 @@ export function AdminDocumentsWorkspace({ user }: AdminDocumentsWorkspaceProps) 
               ) : selectedDoc ? (
                 <div className="flex flex-col gap-gutter-md">
                   {selectedDoc.chunks.map((chunk) => (
-                    <pre
+                    <div
                       key={chunk.id}
-                      className="whitespace-pre-wrap break-words font-body text-body-md text-light-on-surface bg-light-surface-container-low/60 border border-light-outline-variant rounded-md p-gutter-md"
+                      className="bg-light-surface-container-low/60 border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs"
                     >
-                      {chunk.content}
-                    </pre>
+                      {chunk.section || chunk.page ? (
+                        <div className="flex flex-wrap items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
+                          {chunk.section ? (
+                            <span className="px-gutter-xs py-0.5 rounded-sm bg-light-primary-tint text-light-on-primary-tint">
+                              {chunk.section}
+                            </span>
+                          ) : null}
+                          {chunk.page ? (
+                            <span className="px-gutter-xs py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant">
+                              p.{chunk.page}
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : null}
+                      <pre className="whitespace-pre-wrap break-words font-body text-body-md text-light-on-surface">
+                        {chunk.content}
+                      </pre>
+                    </div>
                   ))}
                 </div>
               ) : null}

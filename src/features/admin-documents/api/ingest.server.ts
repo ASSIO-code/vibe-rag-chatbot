@@ -11,6 +11,8 @@ export interface DocumentChunkInsert {
   documentId: string;
   chunkIndex: number;
   content: string;
+  section: string | null;
+  page: number | null;
   embedding: number[];
 }
 
@@ -67,6 +69,8 @@ export async function ingestDocument(
       documentId,
       chunkIndex: chunk.index,
       content: chunk.content,
+      section: chunk.section,
+      page: chunk.page,
       embedding: vectors[index] ?? [],
     }));
 

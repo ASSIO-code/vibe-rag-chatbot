@@ -11,6 +11,9 @@ export {
 } from './api/manage.server';
 export { createSupabaseIngestRepository } from './api/repository.server';
 export {
+  isSafeExternalUrl,
   isSupportedDocumentFile,
+  MAX_FILE_SIZE_BYTES,
+  stripHtmlToText,
   validateDocumentInput,
 } from './model/validation';

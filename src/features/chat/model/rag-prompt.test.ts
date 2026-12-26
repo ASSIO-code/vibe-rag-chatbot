@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  buildGeneralPrompt,
   buildRagPrompt,
+  formatConversationHistory,
   toSourceCitations,
   type RetrievedChunk,
 } from './rag-prompt';
@@ -40,5 +42,22 @@ describe('rag-prompt helpers', () => {
     expect(prompt).toContain('[참고 문서]');
     expect(prompt).toContain('연차 규정');
     expect(prompt).toContain('연차는 어떻게 부여되나요?');
+    expect(prompt).not.toContain('[이전 대화]');
+  });
+
+  it('includes recent conversation history in RAG and general prompts', () => {
+    const history = [
+      { role: 'user' as const, content: '연차 규정 알려줘' },
+      { role: 'assistant' as const, content: '입사일 기준으로 부여됩니다.' },
+    ];
+    expect(formatConversationHistory(history)).toContain('사용자: 연차 규정 알려줘');
+
+    const ragPrompt = buildRagPrompt('이월도 되나요?', sampleChunks, history);
+    expect(ragPrompt).toContain('[이전 대화]');
+    expect(ragPrompt).toContain('입사일 기준으로 부여됩니다.');
+
+    const generalPrompt = buildGeneralPrompt('고마워요', history);
+    expect(generalPrompt).toContain('[이전 대화]');
+    expect(generalPrompt).toContain('질문: 고마워요');
   });
 });

@@ -1,1 +1,1 @@
-export { AppSidebar } from "./app-sidebar";
+export { AppSidebar, type SidebarUser } from "./app-sidebar";

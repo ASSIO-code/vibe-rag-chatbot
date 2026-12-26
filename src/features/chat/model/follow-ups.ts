@@ -7,19 +7,33 @@ export function parseFollowUpSuggestions(
     return [];
   }
 
+  const unfenced = trimmed
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
   let candidates: string[] = [];
 
+  const jsonArrayMatch = unfenced.match(/\[[\s\S]*\]/);
+  const jsonCandidate = jsonArrayMatch ? jsonArrayMatch[0] : unfenced;
+
   try {
-    const parsed = JSON.parse(trimmed);
+    const parsed = JSON.parse(jsonCandidate);
     if (Array.isArray(parsed)) {
       candidates = parsed
         .filter((item): item is string => typeof item === 'string')
         .map((item) => item.trim());
     }
   } catch {
-    candidates = trimmed
+    candidates = unfenced
       .split(/\r?\n/)
-      .map((line) => line.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim());
+      .map((line) =>
+        line
+          .replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '')
+          .replace(/,$/, '')
+          .trim(),
+      )
+      .filter((line) => line !== '[' && line !== ']' && !line.startsWith('```'));
   }
 
   const seen = new Set<string>();

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  isSafeExternalUrl,
   isSupportedDocumentFile,
+  stripHtmlToText,
   validateDocumentInput,
 } from './validation';
 
@@ -69,5 +71,29 @@ describe('isSupportedDocumentFile', () => {
   it('rejects unsupported file extensions', () => {
     expect(isSupportedDocumentFile('archive.zip')).toBe(false);
     expect(isSupportedDocumentFile('image.png')).toBe(false);
+  });
+});
+
+describe('isSafeExternalUrl & stripHtmlToText', () => {
+  it('blocks localhost, private IP, metadata IP, and non-http protocols', () => {
+    expect(isSafeExternalUrl('https://example.com/docs')).toBe(true);
+    expect(isSafeExternalUrl('http://localhost:3000/api')).toBe(false);
+    expect(isSafeExternalUrl('http://127.0.0.1/secret')).toBe(false);
+    expect(isSafeExternalUrl('http://169.254.169.254/latest/meta-data')).toBe(false);
+    expect(isSafeExternalUrl('http://192.168.1.10/admin')).toBe(false);
+    expect(isSafeExternalUrl('http://10.0.0.5/internal')).toBe(false);
+    expect(isSafeExternalUrl('file:///etc/passwd')).toBe(false);
+    expect(isSafeExternalUrl('not-a-url')).toBe(false);
+  });
+
+  it('strips script, style, and HTML tags to readable text', () => {
+    const html =
+      '<html><head><style>body{color:red}</style><script>alert(1)</script></head><body><h1>보안 규정</h1><p>비밀번호는 90일마다 변경합니다.</p></body></html>';
+    const text = stripHtmlToText(html);
+    expect(text).toContain('보안 규정');
+    expect(text).toContain('비밀번호는 90일마다 변경합니다.');
+    expect(text).not.toContain('<script>');
+    expect(text).not.toContain('alert(1)');
+    expect(text).not.toContain('color:red');
   });
 });

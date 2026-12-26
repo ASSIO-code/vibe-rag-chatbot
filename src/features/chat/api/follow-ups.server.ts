@@ -6,7 +6,7 @@ import { getServerEnv } from '@/shared/config/env.server';
 
 import { parseFollowUpSuggestions } from '../model/follow-ups';
 
-export const GEMINI_FOLLOW_UP_MODEL = 'gemini-2.5-flash-lite';
+export const GEMINI_FOLLOW_UP_MODEL = 'gemini-3.5-flash-lite';
 
 export async function generateFollowUpSuggestions(params: {
   question: string;
