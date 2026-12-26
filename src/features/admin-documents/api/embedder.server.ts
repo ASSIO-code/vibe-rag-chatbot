@@ -16,6 +16,7 @@ export function createGeminiEmbedder(): TextEmbedder {
   const embeddings = new GoogleGenerativeAIEmbeddings({
     apiKey: geminiApiKey,
     model: GEMINI_EMBEDDING_MODEL,
+    outputDimensionality: GEMINI_EMBEDDING_DIMENSIONS,
   });
 
   return {

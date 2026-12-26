@@ -64,6 +64,67 @@ export async function listAdminDocuments(
   }));
 }
 
+export interface AdminDocumentDetail extends AdminDocumentSummary {
+  chunks: Array<{
+    id: string;
+    chunkIndex: number;
+    content: string;
+    section: string | null;
+    page: number | null;
+  }>;
+}
+
+export async function getAdminDocumentDetail(
+  documentId: string,
+): Promise<AdminDocumentDetail | null> {
+  const supabase = createSupabaseAdminClient();
+  const { data: doc, error: docError } = await supabase
+    .from('documents')
+    .select(
+      'id, source_type, status, title, category, department, version, reference_date, error_message, created_at, updated_at',
+    )
+    .eq('id', documentId)
+    .maybeSingle();
+
+  if (docError) {
+    throw new Error(docError.message);
+  }
+  if (!doc) {
+    return null;
+  }
+
+  const { data: chunks, error: chunksError } = await supabase
+    .from('document_chunks')
+    .select('id, chunk_index, content, section, page')
+    .eq('document_id', documentId)
+    .order('chunk_index', { ascending: true });
+
+  if (chunksError) {
+    throw new Error(chunksError.message);
+  }
+
+  return {
+    id: doc.id as string,
+    sourceType: doc.source_type as string,
+    status: doc.status as string,
+    title: doc.title as string,
+    category: doc.category as string,
+    department: doc.department as string,
+    version: doc.version as string,
+    referenceDate: doc.reference_date as string,
+    errorMessage: (doc.error_message as string | null) ?? null,
+    createdAt: doc.created_at as string,
+    updatedAt: doc.updated_at as string,
+    chunks: (chunks ?? []).map((chunk) => ({
+      id: chunk.id as string,
+      chunkIndex: chunk.chunk_index as number,
+      content: chunk.content as string,
+      section: (chunk.section as string | null) ?? null,
+      page: (chunk.page as number | null) ?? null,
+    })),
+  };
+}
+
 export async function deleteAdminDocument(documentId: string): Promise<void> {
   const supabase = createSupabaseAdminClient();
   const { error } = await supabase
