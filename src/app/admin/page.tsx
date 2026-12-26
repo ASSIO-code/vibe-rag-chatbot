@@ -1,12 +1,22 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 
 import { AdminDocumentsWorkspace } from "@/features/admin-documents";
 import { requireAdminSession } from "@/features/auth/server";
 
 async function AdminGate() {
-  await requireAdminSession();
+  await connection();
+  const session = await requireAdminSession();
 
-  return <AdminDocumentsWorkspace />;
+  return (
+    <AdminDocumentsWorkspace
+      user={{
+        email: session.email,
+        role: session.role,
+        department: session.department,
+      }}
+    />
+  );
 }
 
 export default function AdminPage() {

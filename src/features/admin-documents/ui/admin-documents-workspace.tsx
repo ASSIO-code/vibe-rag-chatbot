@@ -7,9 +7,24 @@ import { AppSidebar } from "@/widgets/app-shell";
 
 type UploadTab = "file" | "url" | "text";
 
-export function AdminDocumentsWorkspace() {
+export interface AdminWorkspaceUser {
+  email: string;
+  role: "admin" | "employee";
+  department: string | null;
+}
+
+interface AdminDocumentsWorkspaceProps {
+  user?: AdminWorkspaceUser | null;
+}
+
+export function AdminDocumentsWorkspace({ user }: AdminDocumentsWorkspaceProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<UploadTab>("file");
+
+  const roleLabel = user?.role === "admin" ? "관리자" : "임직원";
+  const subLabel = user
+    ? [user.department ?? "부서 미지정", roleLabel].join(" · ")
+    : "부서 · 권한 정보 없음";
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-light-surface">
@@ -24,6 +39,23 @@ export function AdminDocumentsWorkspace() {
             <MaterialIcon name="arrow_back" className="text-[18px]" />
             <span>채팅으로 돌아가기</span>
           </Link>
+        }
+        userSlot={
+          user ? (
+            <div className="flex items-center gap-gutter-md px-gutter-xs py-gutter-xs">
+              <div className="w-9 h-9 rounded-full bg-light-primary-tint text-light-on-primary-tint flex items-center justify-center shrink-0 font-label text-label-lg uppercase">
+                {user.email.slice(0, 1) || "U"}
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className="font-label text-label-lg text-light-on-surface truncate">
+                  {user.email}
+                </span>
+                <span className="font-body text-body-sm text-light-on-surface-variant truncate">
+                  {subLabel}
+                </span>
+              </div>
+            </div>
+          ) : undefined
         }
       />
 
