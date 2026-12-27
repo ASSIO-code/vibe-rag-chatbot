@@ -507,13 +507,6 @@ export function AdminDocumentsWorkspace({ user }: AdminDocumentsWorkspaceProps) 
               </div>
             </div>
 
-            <Link
-              href="/"
-              className="hidden lg:inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg border border-light-outline-variant hover:border-light-primary hover:bg-light-primary-tint hover:text-light-on-primary-tint transition-colors duration-state-change shrink-0"
-            >
-              <MaterialIcon name="chat" className="text-[18px]" />
-              <span>채팅 화면으로 돌아가기</span>
-            </Link>
           </section>
 
           {/* Section 1: Document Registration + Instant Verification */}
